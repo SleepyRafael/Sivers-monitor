@@ -74,24 +74,24 @@
       "waterfall_alerted": false
     },
     "snapshot": {
-      "box_status": "IN BOX 10.84-15.10 | \u20ac1.32 cap 14.82 SEK | at/below \u20ac1.32 cap",
+      "box_status": "IN BOX 10.84-15.10 | \u20ac1.32 cap 14.83 SEK | at/below \u20ac1.32 cap",
       "dist_1084": 2.710000000000001,
       "dist_1510": 1.549999999999999,
-      "eursek": 11.2236,
-      "funda_cap_sek": 14.8152,
-      "implied_2dg_eur": 1.2073,
-      "rs": 9.8317,
-      "rvol": 0.5685,
+      "eursek": 11.2317,
+      "funda_cap_sek": 14.825844,
+      "implied_2dg_eur": 1.2064068662802605,
+      "rs": 9.922378441710604,
+      "rvol": 0.6033936014071984,
       "session_date": "2026-12-30",
       "sive_close": 13.55,
-      "sive_high": 14.01,
-      "sive_low": 13.4,
+      "sive_high": 14.010000228881836,
+      "sive_low": 13.399999618530273,
       "sive_open": 13.75,
-      "sma_20": 12.922,
-      "sma_50": 15.325,
-      "soxx": 137.82,
-      "volume": 4306150.0,
-      "volume_20d_avg": 7574265.0
+      "sma_20": 12.922000017166138,
+      "sma_50": 15.32500005340576,
+      "soxx": 136.56,
+      "volume": 4423199.0,
+      "volume_20d_avg": 7330536.8
     }
   }
 }
