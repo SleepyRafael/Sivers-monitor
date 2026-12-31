@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 
+import fi_insiders
 import fi_shorts
 import pr_wire
 import sec_edgar
@@ -15,6 +16,7 @@ def run_test() -> int:
     sections = []
     for name, fn in (
         ("FI shorts", lambda: fi_shorts.run(test=True)),
+        ("FI insiders", lambda: fi_insiders.run(test=True)),
         ("SEC EDGAR", lambda: sec_edgar.run(test=True)),
         ("Tape", lambda: tape_gate.run(test=True, force=True)),
         ("News wire", lambda: pr_wire.run(test=True, force=True)),
@@ -39,7 +41,7 @@ def main() -> int:
     parser.add_argument(
         "--test",
         action="store_true",
-        help="Fetch all four modules and send one Telegram summary without live alerts",
+        help="Fetch all five modules and send one Telegram summary without live alerts",
     )
     args = parser.parse_args()
     if args.test:

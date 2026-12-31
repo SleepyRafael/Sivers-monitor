@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sivers monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1016;
+      --panel: #141c26;
+      --line: #243140;
+      --text: #e8eef5;
+      --muted: #93a4b8;
+      --accent: #5ec8ff;
+      --good: #3dd68c;
+      --warn: #f5c451;
+      --bad: #ff6b7a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header, main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .sub { color: var(--muted); margin: 0 0 18px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card .value { font-size: 1.25rem; margin-top: 6px; font-weight: 650; }
+    .card .hint { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    canvas { width: 100% !important; max-height: 360px; }
+    .empty { color: var(--muted); padding: 24px 4px; }
+    .error { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sivers Semiconductors</h1>
+    <p class="sub">SIVE.ST tape, FI shorts, and PDMR insiders. Static page reads <code>./state.json</code> and <code>./history.csv</code>.</p>
+  </header>
+  <main>
+    <section class="cards" id="cards"></section>
+    <section class="panel">
+      <h2>SIVE.ST price, 50d SMA, and RVOL</h2>
+      <div id="priceEmpty" class="empty" hidden>No history rows yet. The 16:40 UK EOD job writes <code>history.csv</code>.</div>
+      <canvas id="priceChart" height="140"></canvas>
+    </section>
+    <section class="panel">
+      <h2>SIVE/SOXX relative strength and FI short %</h2>
+      <div id="rsEmpty" class="empty" hidden>No history rows yet.</div>
+      <canvas id="rsChart" height="140"></canvas>
+    </section>
+    <p id="status" class="sub"></p>
+  </main>
+  <script>
+    const SPRING = 10.84;
+    const BREAKOUT = 15.10;
+
+    function num(value) {
+      if (value === null || value === undefined || value === "") return null;
+      const n = Number(value);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function fmt(value, digits) {
+      const n = num(value);
+      return n === null ? "n/a" : n.toFixed(digits);
+    }
+
+    function parseCsv(text) {
+      const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      const headers = splitCsvLine(lines[0]);
+      return lines.slice(1).map((line) => {
+        const cells = splitCsvLine(line);
+        const row = {};
+        headers.forEach((header, i) => { row[header] = cells[i] || ""; });
+        return row;
+      });
+    }
+
+    function splitCsvLine(line) {
+      const out = [];
+      let cur = "";
+      let quoted = false;
+      for (let i = 0; i < line.length; i += 1) {
+        const ch = line[i];
+        if (ch === '"') {
+          quoted = !quoted;
+        } else if (ch === "," && !quoted) {
+          out.push(cur);
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
+    function card(label, value, hint) {
+      return `<article class="card"><div class="label">${label}</div><div class="value">${value}</div><div class="hint">${hint || ""}</div></article>`;
+    }
+
+    function latestInsider(state) {
+      const latest = (((state || {}).fi_insiders) || {}).latest;
+      if (!latest) return { value: "n/a", hint: "No seeded insider snapshot yet" };
+      const shares = latest.volume == null ? "n/a" : Number(latest.volume).toLocaleString("en-GB");
+      const px = latest.price == null ? "n/a" : `${latest.price} ${latest.currency || ""}`.trim();
+      return {
+        value: latest.person || "n/a",
+        hint: `${latest.nature || "trade"} ${shares} @ ${px} · ${latest.transaction_date || latest.publication_date || ""}`
+      };
+    }
+
+    function renderCards(state, rows) {
+      const snap = (((state || {}).tape_gate) || {}).snapshot || {};
+      const last = rows.length ? rows[rows.length - 1] : {};
+      const close = snap.sive_close ?? last.sive_close;
+      const rvol = snap.rvol ?? last.rvol;
+      const cap = snap.funda_cap_sek ?? last.funda_cap_sek;
+      const box = snap.box_status || "Waiting for tape snapshot";
+      const shortPct = (((state || {}).fi_shorts) || {}).sum_percent ?? last.fi_short_pct;
+      const insider = latestInsider(state);
+      document.getElementById("cards").innerHTML = [
+        card("SIVE.ST Close", `${fmt(close, 2)} SEK`, snap.session_date || last.date || ""),
+        card("RVOL", rvol == null || rvol === "" ? "n/a" : `${fmt(rvol, 2)}x`, "Today vs prior 20-session volume SMA"),
+        card("Active Box", box, `Gates 10.84–15.10 SEK · live €1.32 cap ${fmt(cap, 2)} SEK`),
+        card("Aggregate FI Short", shortPct == null || shortPct === "" ? "n/a" : `${fmt(shortPct, 2)}%`, "Finansinspektionen sum percent"),
+        card("Latest Insider Trade", insider.value, insider.hint)
+      ].join("");
+    }
+
+    function lineDataset(label, data, color, extra) {
+      return Object.assign({
+        label,
+        data,
+        borderColor: color,
+        backgroundColor: color,
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.15,
+        spanGaps: true
+      }, extra || {});
+    }
+
+    function renderCharts(rows) {
+      const priceEmpty = document.getElementById("priceEmpty");
+      const rsEmpty = document.getElementById("rsEmpty");
+      const priceCanvas = document.getElementById("priceChart");
+      const rsCanvas = document.getElementById("rsChart");
+      if (!rows.length) {
+        priceEmpty.hidden = false;
+        rsEmpty.hidden = false;
+        priceCanvas.hidden = true;
+        rsCanvas.hidden = true;
+        return;
+      }
+      priceEmpty.hidden = true;
+      rsEmpty.hidden = true;
+      priceCanvas.hidden = false;
+      rsCanvas.hidden = false;
+      const labels = rows.map((row) => row.date);
+      const closes = rows.map((row) => num(row.sive_close));
+      const sma50 = rows.map((row) => num(row.sma_50));
+      const rvol = rows.map((row) => num(row.rvol));
+      const rs = rows.map((row) => num(row.rs));
+      const shorts = rows.map((row) => num(row.fi_short_pct));
+      const spring = labels.map(() => SPRING);
+      const brk = labels.map(() => BREAKOUT);
+
+      new Chart(priceCanvas, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            lineDataset("SIVE.ST close", closes, "#5ec8ff", { yAxisID: "y" }),
+            lineDataset("50d SMA", sma50, "#c792ea", { yAxisID: "y" }),
+            lineDataset("10.84 spring", spring, "#f5c451", { yAxisID: "y", borderDash: [6, 4], borderWidth: 1.5 }),
+            lineDataset("15.10 breakout", brk, "#ff6b7a", { yAxisID: "y", borderDash: [6, 4], borderWidth: 1.5 }),
+            {
+              type: "bar",
+              label: "RVOL",
+              data: rvol,
+              yAxisID: "rvol",
+              backgroundColor: "rgba(61, 214, 140, 0.35)",
+              borderWidth: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { labels: { color: "#d5deea" } } },
+          scales: {
+            x: { ticks: { color: "#93a4b8", maxTicksLimit: 10 }, grid: { color: "#243140" } },
+            y: { position: "left", ticks: { color: "#93a4b8" }, grid: { color: "#243140" }, title: { display: true, text: "SEK", color: "#93a4b8" } },
+            rvol: { position: "right", ticks: { color: "#93a4b8" }, grid: { drawOnChartArea: false }, title: { display: true, text: "RVOL", color: "#93a4b8" } }
+          }
+        }
+      });
+
+      new Chart(rsCanvas, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            lineDataset("SIVE/SOXX RS", rs, "#5ec8ff", { yAxisID: "y" }),
+            lineDataset("FI short %", shorts, "#f5c451", { yAxisID: "short", pointRadius: 3, spanGaps: true })
+          ]
+        },
+        options: {
+          responsive: true,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { labels: { color: "#d5deea" } } },
+          scales: {
+            x: { ticks: { color: "#93a4b8", maxTicksLimit: 10 }, grid: { color: "#243140" } },
+            y: { position: "left", ticks: { color: "#93a4b8" }, grid: { color: "#243140" }, title: { display: true, text: "RS", color: "#93a4b8" } },
+            short: { position: "right", ticks: { color: "#93a4b8" }, grid: { drawOnChartArea: false }, title: { display: true, text: "Short %", color: "#93a4b8" } }
+          }
+        }
+      });
+    }
+
+    async function load() {
+      const status = document.getElementById("status");
+      try {
+        const [stateResp, histResp] = await Promise.all([
+          fetch("./state.json", { cache: "no-store" }),
+          fetch("./history.csv", { cache: "no-store" })
+        ]);
+        if (!stateResp.ok) throw new Error("state.json HTTP " + stateResp.status);
+        if (!histResp.ok) throw new Error("history.csv HTTP " + histResp.status);
+        const state = await stateResp.json();
+        const rows = parseCsv(await histResp.text());
+        renderCards(state, rows);
+        renderCharts(rows);
+        status.textContent = rows.length
+          ? `Loaded ${rows.length} history rows.`
+          : "State loaded. History is still empty.";
+      } catch (err) {
+        status.className = "error";
+        status.textContent = "Dashboard load failed: " + err.message + ". Serve this folder over HTTP so ./state.json and ./history.csv can be fetched.";
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

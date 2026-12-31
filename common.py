@@ -24,9 +24,11 @@ BROWSER_UA = (
 
 DEFAULT_STATE: dict[str, Any] = {
     "fi_shorts": {"seeded": False, "sum_percent": None, "holders": {}},
+    "fi_insiders": {"seeded": False, "seen": [], "latest": None},
     "sec_edgar": {"seeded": False, "seen": []},
     "tape_gate": {
         "last_implied": None,
+        "last_sive": None,
         "armed": {
             "watch": False,
             "gate": False,
@@ -34,6 +36,28 @@ DEFAULT_STATE: dict[str, Any] = {
             "ceiling": False,
         },
         "last_eod": None,
+        "snapshot": None,
+        "rules": {
+            "spring": {
+                "armed": False,
+                "sweep_date": None,
+                "watch_alerted": None,
+                "confirmed_alerted": None,
+            },
+            "waterfall_alerted": False,
+            "deep_base": {
+                "in_zone": False,
+                "reversal_low": None,
+                "hold_streak": 0,
+                "last_alert_date": None,
+                "weekly_warn_week": None,
+            },
+            "breakout": {
+                "day1_date": None,
+                "day2_pending": False,
+                "day2_done_date": None,
+            },
+        },
     },
     "pr_wire": {"seeded": False, "seen": []},
 }

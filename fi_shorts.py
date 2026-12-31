@@ -19,9 +19,11 @@ from common import (
     fmt_pct,
     load_state,
     log,
+    london_now,
     save_state,
     send_telegram,
 )
+from tape_gate import patch_history_short_pct
 
 ISSUER_URL = (
     "https://www.fi.se/en/our-registers/net-short-positions/emittent"
@@ -260,6 +262,7 @@ def run(test: bool = False) -> str:
         section["sum_percent"] = snapshot.get("sum_percent")
         section["holders"] = snapshot.get("holders") or {}
         save_state(state)
+        patch_history_short_pct(london_now().strftime("%Y-%m-%d"), snapshot.get("sum_percent"))
         log("FI shorts seeded; no alert on first snapshot")
         return summary
 
@@ -267,6 +270,7 @@ def run(test: bool = False) -> str:
     section["sum_percent"] = snapshot.get("sum_percent")
     section["holders"] = snapshot.get("holders") or {}
     save_state(state)
+    patch_history_short_pct(london_now().strftime("%Y-%m-%d"), snapshot.get("sum_percent"))
     if alert:
         send_telegram(alert)
         log(alert)
