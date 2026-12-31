@@ -1,0 +1,25 @@
+{
+  "fi_shorts": {
+    "holders": {},
+    "seeded": false,
+    "sum_percent": null
+  },
+  "pr_wire": {
+    "seeded": false,
+    "seen": []
+  },
+  "sec_edgar": {
+    "seeded": false,
+    "seen": []
+  },
+  "tape_gate": {
+    "armed": {
+      "ceiling": false,
+      "flush": false,
+      "gate": false,
+      "watch": false
+    },
+    "last_eod": null,
+    "last_implied": null
+  }
+}
