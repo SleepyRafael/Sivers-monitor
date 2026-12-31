@@ -10,8 +10,33 @@
     "sum_percent": null
   },
   "pr_wire": {
-    "seeded": false,
-    "seen": []
+    "seeded": true,
+    "seen": [
+      "https://news.cision.com/sivers-semiconductors/r/sivers-semiconductors-announces--5-8m-initial-inp-laser-purchase-order-from-wt-microelectronics,c4439835",
+      "https://news.cision.com/sivers-semiconductors/r/nomination-committee-appointed-ahead-of-sivers-semiconductors--annual-general-meeting-2027,c4438595",
+      "https://news.cision.com/sivers-semiconductors/r/sivers-semiconductors-reports-q3-2026-results-and-reaffirms-q4-2026-revenue-inflection,c4431239",
+      "https://news.cision.com/sivers-semiconductors/r/change-of-date-for-sivers-semiconductors--q3-2026-report-and-invitation-to-presentation,c4427582",
+      "https://news.cision.com/sivers-semiconductors/r/formation-of-the-nomination-committee-in-sivers-semiconductors-ab-ahead-of-the-2027-annual-general-m,c4424401",
+      "https://news.cision.com/sivers-semiconductors/r/sivers-semiconductors-expands-global-market-reach-through-strategic-agreement-with-wt-microelectroni,c4422591",
+      "https://news.cision.com/sivers-semiconductors/r/bulletin-from-sivers-semiconductors-ab-s-extraordinary-general-meeting-on-22-october-2026,c4414255",
+      "https://news.cision.com/sivers-semiconductors/r/strategic-lidar-customer-initiates-production-orders-with-sivers-semiconductors,c4411825",
+      "https://news.cision.com/sivers-semiconductors/r/notice-to-attend-an-extraordinary-general-meeting-of-sivers-semiconductors-ab,c4402413",
+      "https://news.cision.com/sivers-semiconductors/r/sivers-semiconductors-makes-changes-to-senior-leadership-team-for-next-phase-of-commercial-growth,c4399523",
+      "https://news.cision.com/sivers-semiconductors/r/sivers-semiconductors-invests-usd-30-million-to-expand-european-photonics-manufacturing-for-ai-datac,c4391392",
+      "https://news.cision.com/sivers-semiconductors/r/change-in-the-total-number-of-shares-and-votes-in-sivers-semiconductors-ab,c4390078",
+      "https://news.cision.com/sivers-semiconductors/r/sivers-semiconductors-reports-q2-2026-results-as-product-growth--record-pipeline-and-customer-ramps-,c4388331",
+      "https://news.cision.com/sivers-semiconductors/r/invitation-to-presentation-of-sivers-semiconductors--q2-2026-report,c4385564",
+      "https://news.cision.com/sivers-semiconductors/r/bootstrap-exercises-warrants-in-sivers-semiconductors,c4383307",
+      "https://news.cision.com/sivers-semiconductors/r/sivers-semiconductors-announces--3-4m-program-with-seminex-for-next-generation-inp-light-sources-use,c4382694",
+      "https://news.cision.com/sivers-semiconductors/r/strong-share-price-appreciation-drives-revaluation-of-social-tax-liability-in-q2-2026,c4382722",
+      "https://news.cision.com/sivers-semiconductors/r/change-in-the-total-number-of-shares-and-votes-in-sivers-semiconductors-ab,c4378542",
+      "https://news.cision.com/sivers-semiconductors/r/update-on-expiry-of-lock-up-undertaking-and-insider-transactions-in-sivers-semiconductors,c4376592",
+      "https://news.cision.com/sivers-semiconductors/r/sivers-board-completes-purchase-of-shares-as-approved-at-the-june-2026-agm,c4373923",
+      "https://news.cision.com/sivers-semiconductors/r/sivers-semiconductors-updates-financial-reporting-calendar,c4372754",
+      "https://news.cision.com/sivers-semiconductors/r/sivers-semiconductors--lender-bootstrap-europe-exercises-conversion-right-under-existing-convertible,c4371082",
+      "https://news.cision.com/sivers-semiconductors/r/sivers-semiconductors-has-resolved-on-a-directed-share-issue-of-shares-amounting-to-approximately-se,c4369672",
+      "https://news.cision.com/sivers-semiconductors/r/change-in-the-total-number-of-shares-and-votes-in-sivers-semiconductors-ab,c4369570"
+    ]
   },
   "sec_edgar": {
     "seeded": false,
